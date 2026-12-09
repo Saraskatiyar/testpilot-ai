@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acme Portal</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="login-view" class="card">
+        <h1>Acme Portal</h1>
+        <p class="muted">Sign in to continue</p>
+
+        <form id="login-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" />
+
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+          />
+
+          <button type="submit">Login</button>
+        </form>
+
+        <div id="message" role="alert" hidden></div>
+
+        <button id="show-reset" type="button" class="link-button">
+          Forgot password?
+        </button>
+
+        <form id="reset-form" hidden novalidate>
+          <label for="reset-email">Recovery address</label>
+          <input id="reset-email" type="email" autocomplete="email" />
+          <button type="submit">Reset password</button>
+          <div id="reset-message" role="status" hidden></div>
+        </form>
+      </section>
+
+      <section id="dashboard-view" class="card" hidden>
+        <h1>Dashboard</h1>
+        <p class="muted">Welcome, <span id="user-email"></span></p>
+        <p>You are signed in to the Acme Portal.</p>
+        <button id="logout" type="button">Logout</button>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

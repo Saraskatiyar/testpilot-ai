@@ -1,0 +1,9 @@
+{
+  "name": "testpilot-demo-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Minimal target application for TestPilot AI generated Playwright tests",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,71 @@
+name: Run Approved Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      requirement_id:
+        description: "Optional requirement UUID to evaluate after the run"
+        required: false
+        type: string
+  schedule:
+    # Every day at 06:00 UTC
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approved-tests
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Execute approved Playwright scripts
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      TESTPILOT_EMAIL: ${{ secrets.TESTPILOT_EMAIL }}
+      TESTPILOT_PASSWORD: ${{ secrets.TESTPILOT_PASSWORD }}
+      REQUIREMENT_ID: ${{ inputs.requirement_id }}
+      DEMO_APP_URL: http://localhost:5174
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: automation/package-lock.json
+
+      - name: Install automation dependencies
+        working-directory: automation
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Start demo app
+        run: |
+          node demo-app/server.js &
+          for i in {1..30}; do
+            curl -fsS http://localhost:5174/ > /dev/null && break
+            sleep 1
+          done
+          curl -fsS http://localhost:5174/ > /dev/null
+
+      - name: Validate required secrets
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Missing SUPABASE_URL secret"; exit 1; }
+          test -n "$SUPABASE_SECRET_KEY" || { echo "Missing SUPABASE_SECRET_KEY secret"; exit 1; }
+
+      - name: Run approved tests
+        working-directory: automation
+        run: npm run run:approved
+
+      - name: Evaluate test cases
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.requirement_id != '' }}
+        working-directory: automation
+        run: npm run run:evaluate

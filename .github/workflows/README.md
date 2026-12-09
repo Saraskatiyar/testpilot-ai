@@ -1,0 +1,47 @@
+# CI/CD
+
+Three GitHub Actions workflows automate the TestPilot AI pipeline.
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | push to `main`, pull requests | Builds the frontend, type-checks Edge Functions with Deno, validates Playwright specs, smoke-tests the demo app |
+| `deploy-functions.yml` | push to `main` touching `supabase/**`, manual | Deploys all Edge Functions with `--use-api` (no Docker) |
+| `run-approved-tests.yml` | nightly schedule, manual | Runs human-approved Playwright scripts against the demo app and stores results in Supabase; optionally evaluates a requirement |
+
+## Required repository secrets
+
+Add these under **Settings → Secrets and variables → Actions**:
+
+| Secret | Purpose |
+|---|---|
+| `SUPABASE_ACCESS_TOKEN` | Supabase PAT (`sbp_...`) used by the CLI to deploy functions |
+| `SUPABASE_PROJECT_REF` | Project ref, e.g. `dxdjllecqaqmdsaugcog` |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Server-side secret key (`sb_secret_...`) used by the local runner |
+| `SUPABASE_PUBLISHABLE_KEY` | Client key (`sb_publishable_...`) used for the CI evaluation login |
+| `TESTPILOT_EMAIL` | Demo user email for the evaluation step |
+| `TESTPILOT_PASSWORD` | Demo user password for the evaluation step |
+
+The frontend CI build also consumes `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`,
+so the build artifact is correctly configured.
+
+> The runner and evaluation scripts read these from environment variables, so
+> no `.env` file is needed in CI. Locally they still fall back to the root
+> `.env` (git-ignored).
+
+## Manual runs
+
+- **Deploy functions:** Actions → *Deploy Edge Functions* → Run workflow.
+- **Run approved tests:** Actions → *Run Approved Tests* → Run workflow.
+  Optionally provide a `requirement_id` to run the AI evaluation afterwards.
+- **Nightly regression:** the approved-test workflow runs daily at 06:00 UTC.
+
+## Notes
+
+- Edge Functions deploy with `--use-api`, so no Docker is required on runners.
+- The runner only executes scripts where `validation_status = 'valid'` **and**
+  `approved_for_execution = true`.
+- The legacy `automation/tests/requirements.api.spec.js` targets the retired
+  Express backend, so CI validates that the specs parse (`--list`) rather than
+  running them against a server.
