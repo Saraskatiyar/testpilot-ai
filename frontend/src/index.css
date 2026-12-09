@@ -1293,4 +1293,78 @@ p {
   background: var(--surface-2);
 }
 
+/* API tests */
+.code-block {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.api-run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.api-run {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.api-run-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.api-run-head::-webkit-details-marker {
+  display: none;
+}
+
+.api-run-head:hover {
+  background: var(--surface-2);
+}
+
+.api-run[open] .api-run-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.api-run .table-wrap {
+  padding: 4px 8px 8px;
+}
+
+.api-error {
+  max-width: 320px;
+  color: var(--danger);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kind-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  vertical-align: middle;
+  margin-left: 8px;
+}
+
 

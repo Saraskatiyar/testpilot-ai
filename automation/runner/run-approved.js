@@ -193,6 +193,7 @@ async function main() {
       "test_runs",
       {
         requirement_id: requirementId,
+        kind: "ui",
         status: "running",
         environment: "local",
         triggered_by: "manual",

@@ -4,10 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --config playwright.api.config.js",
+    "test:api": "playwright test --config playwright.api.config.js",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
     "run:approved": "node runner/run-approved.js",
+    "run:api": "node runner/run-api.js",
     "run:evaluate": "node runner/evaluate.js"
   },
   "keywords": [],

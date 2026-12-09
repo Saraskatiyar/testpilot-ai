@@ -4,9 +4,9 @@ Three GitHub Actions workflows automate the TestPilot AI pipeline.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull requests | Builds the frontend, type-checks Edge Functions with Deno, validates Playwright specs, smoke-tests the demo app |
+| `ci.yml` | push to `main`, pull requests, manual | Builds the frontend, type-checks Edge Functions with Deno, validates the API specs parse and runner syntax, smoke-tests the demo app |
 | `deploy-functions.yml` | push to `main` touching `supabase/**`, manual | Deploys all Edge Functions with `--use-api` (no Docker) |
-| `run-approved-tests.yml` | nightly schedule, manual | Runs human-approved Playwright scripts against the demo app and stores results in Supabase; optionally evaluates a requirement |
+| `run-approved-tests.yml` | nightly schedule, manual | Runs human-approved Playwright scripts against the demo app, runs the Supabase API suite, and stores all results in Supabase; optionally evaluates a requirement |
 
 ## Required repository secrets
 
@@ -19,8 +19,10 @@ Add these under **Settings → Secrets and variables → Actions**:
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | Server-side secret key (`sb_secret_...`) used by the local runner |
 | `SUPABASE_PUBLISHABLE_KEY` | Client key (`sb_publishable_...`) used for the CI evaluation login |
-| `TESTPILOT_EMAIL` | Demo user email for the evaluation step |
-| `TESTPILOT_PASSWORD` | Demo user password for the evaluation step |
+| `TESTPILOT_EMAIL` | Demo user email for the evaluation and API steps |
+| `TESTPILOT_PASSWORD` | Demo user password for the evaluation and API steps |
+| `TESTPILOT_EMAIL_2` | **Optional.** Second demo user for the API suite's RLS isolation checks (skipped when unset) |
+| `TESTPILOT_PASSWORD_2` | **Optional.** Second demo user password, paired with `TESTPILOT_EMAIL_2` |
 
 The frontend CI build also consumes `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY` as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`,
@@ -42,6 +44,7 @@ so the build artifact is correctly configured.
 - Edge Functions deploy with `--use-api`, so no Docker is required on runners.
 - The runner only executes scripts where `validation_status = 'valid'` **and**
   `approved_for_execution = true`.
-- The legacy `automation/tests/requirements.api.spec.js` targets the retired
-  Express backend, so CI validates that the specs parse (`--list`) rather than
-  running them against a server.
+- The live API suite runs in the nightly/manual workflow rather than on every
+  push: it needs secrets and writes real `test_runs` / `test_results` rows
+  (`kind = 'api'`). On push/PR, CI only validates that the specs parse
+  (`playwright test --config playwright.api.config.js --list`).

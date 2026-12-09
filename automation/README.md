@@ -27,7 +27,14 @@ and stores execution results back in Supabase.
    ```
    SUPABASE_URL=https://<project>.supabase.co
    SUPABASE_SECRET_KEY=sb_secret_...
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   TESTPILOT_EMAIL=demo@testpilot.local
+   TESTPILOT_PASSWORD=...
    ```
+
+   `SUPABASE_PUBLISHABLE_KEY` and the `TESTPILOT_*` values are also used by
+   the API suite (see below). `TESTPILOT_EMAIL_2` / `TESTPILOT_PASSWORD_2`
+   are optional and enable the cross-user RLS isolation checks.
 
 3. Playwright browsers are installed:
 
@@ -52,7 +59,7 @@ The runner will:
 
 1. Fetch approved + valid scripts from Supabase.
 2. Write them to `tests/generated/` (git-ignored).
-3. Create a `test_runs` row (`running`).
+3. Create a `test_runs` row (`running`, `kind = 'ui'`).
 4. Execute Playwright with the JSON reporter.
 5. Upload failure screenshots to Storage.
 6. Insert `test_results` (status, duration, error, screenshot).
@@ -76,10 +83,29 @@ npm run run:evaluate
 The Edge Function builds the reference set from the requirement only, maps the
 generated cases to it, and the metrics are computed deterministically in code.
 
-## Manual Playwright tests
+## API tests
 
-The original hand-written API tests still run with:
+Black-box tests against the live Supabase REST API (PostgREST, GoTrue auth and
+Edge Functions) in `tests/api/supabase-api.spec.js`. They use real JWTs and
+real RLS policies: unauthenticated/invalid-token rejection, owner CRUD,
+blank-title/description constraint errors, cross-user RLS isolation (needs the
+second demo account), and JWT protection on all five Edge Functions.
+
+Report only (no database writes beyond the fixtures the tests clean up):
 
 ```bash
-npm test
+cd automation
+npm run test:api
 ```
+
+Run and persist — creates one `test_runs` row (`kind = 'api'`) plus one
+`test_results` row per check, visible on the frontend **API Tests** page and
+in the dashboard API panel:
+
+```bash
+npm run run:api
+```
+
+Results are stored server-side only; no keys reach the frontend. In CI the
+suite runs as part of the nightly/manual *Run Approved Tests* workflow, while
+push/PR CI only validates that the specs parse.

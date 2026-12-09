@@ -33,12 +33,12 @@ export async function getDashboardData() {
       ),
       fetchAll(
         "test_runs",
-        "id, requirement_id, status, environment, triggered_by, started_at, completed_at, created_at",
+        "id, requirement_id, kind, status, environment, triggered_by, started_at, completed_at, created_at",
         { column: "created_at", ascending: false }
       ),
       fetchAll(
         "test_results",
-        "id, run_id, status, duration_ms, test_runs(requirement_id)"
+        "id, run_id, status, duration_ms, test_runs(requirement_id, kind)"
       ),
       fetchAll(
         "automation_scripts",
@@ -72,8 +72,14 @@ export async function getDashboardData() {
   let failed = 0;
   let skipped = 0;
 
+  const byKind = {
+    ui: { passed: 0, failed: 0, skipped: 0 },
+    api: { passed: 0, failed: 0, skipped: 0 },
+  };
+
   for (const result of results) {
     const run = runById.get(result.run_id);
+    const kind = run?.kind ?? result.test_runs?.kind ?? "ui";
     const requirementId =
       run?.requirement_id ?? result.test_runs?.requirement_id ?? null;
 
@@ -86,6 +92,12 @@ export async function getDashboardData() {
     if (result.status === "passed") passed += 1;
     else if (result.status === "failed") failed += 1;
     else if (result.status === "skipped") skipped += 1;
+
+    if (kind === "api" || kind === "ui") {
+      if (byKind[kind][result.status] != null) {
+        byKind[kind][result.status] += 1;
+      }
+    }
 
     if (requirementId) {
       if (!passByRequirement.has(requirementId)) {
@@ -137,7 +149,12 @@ export async function getDashboardData() {
     return {
       ...run,
       requirementTitle:
-        requirementById.get(run.requirement_id)?.title ?? "Unknown requirement",
+        requirementById.get(run.requirement_id)?.title ??
+        (run.kind === "api"
+          ? "API test suite"
+          : run.kind === "performance"
+            ? "Performance suite"
+            : "Unknown requirement"),
       ...counts,
     };
   });
@@ -187,6 +204,17 @@ export async function getDashboardData() {
       failed,
       skipped,
       passRate: percent(passed, passed + failed),
+      uiRuns: runs.filter((run) => run.kind !== "api" && run.kind !== "performance").length,
+      apiRuns: runs.filter((run) => run.kind === "api").length,
+      uiPassed: byKind.ui.passed,
+      uiFailed: byKind.ui.failed,
+      uiSkipped: byKind.ui.skipped,
+      uiPassRate: percent(byKind.ui.passed, byKind.ui.passed + byKind.ui.failed),
+      apiPassed: byKind.api.passed,
+      apiFailed: byKind.api.failed,
+      apiSkipped: byKind.api.skipped,
+      apiResults: byKind.api.passed + byKind.api.failed + byKind.api.skipped,
+      apiPassRate: percent(byKind.api.passed, byKind.api.passed + byKind.api.failed),
       failureAnalyses: failures.length,
       evaluations: evaluations.length,
     },

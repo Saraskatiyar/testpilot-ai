@@ -63,7 +63,9 @@ export default function DashboardPage() {
   const requirementRows = data?.requirementRows ?? [];
 
   const executionTotal =
-    (totals?.passed ?? 0) + (totals?.failed ?? 0) + (totals?.skipped ?? 0);
+    (totals?.uiPassed ?? 0) + (totals?.uiFailed ?? 0) + (totals?.uiSkipped ?? 0);
+  const apiTotal =
+    (totals?.apiPassed ?? 0) + (totals?.apiFailed ?? 0) + (totals?.apiSkipped ?? 0);
 
   return (
     <div className="page">
@@ -114,10 +116,17 @@ export default function DashboardPage() {
               </span>
             </article>
             <article className="stat-card">
-              <span className="stat-label">Pass rate</span>
-              <span className="stat-value">{formatPercent(totals.passRate)}</span>
+              <span className="stat-label">UI pass rate</span>
+              <span className="stat-value">{formatPercent(totals.uiPassRate)}</span>
               <span className="muted">
-                {totals.passed} passed · {totals.failed} failed
+                {totals.uiPassed} passed · {totals.uiFailed} failed
+              </span>
+            </article>
+            <article className="stat-card">
+              <span className="stat-label">API checks</span>
+              <span className="stat-value">{formatPercent(totals.apiPassRate)}</span>
+              <span className="muted">
+                {totals.apiResults} checks · {totals.apiRuns} runs
               </span>
             </article>
             <article className="stat-card">
@@ -131,15 +140,8 @@ export default function DashboardPage() {
               <span className="stat-label">AI F1 score</span>
               <span className="stat-value">{formatPercent(quality?.f1)}</span>
               <span className="muted">
-                {quality?.evaluatedRequirements ?? 0} evaluated requirement(s)
-              </span>
-            </article>
-            <article className="stat-card">
-              <span className="stat-label">Test runs</span>
-              <span className="stat-value">{totals.runs}</span>
-              <span className="muted">
-                {totals.results} results · {totals.failureAnalyses} failure
-                analyses
+                {quality?.evaluatedRequirements ?? 0} evaluated requirement(s) ·{" "}
+                {totals.failureAnalyses} failure analyses
               </span>
             </article>
           </section>
@@ -147,7 +149,7 @@ export default function DashboardPage() {
           <div className="dashboard-grid">
             <section className="panel">
               <div className="section-head">
-                <h2>Test execution</h2>
+                <h2>UI test execution</h2>
                 <span className="muted">{executionTotal} results</span>
               </div>
 
@@ -159,50 +161,117 @@ export default function DashboardPage() {
               ) : (
                 <>
                   <div className="stacked-bar">
-                    {totals.passed > 0 && (
+                    {totals.uiPassed > 0 && (
                       <span
                         className="stacked-segment stacked-passed"
                         style={{
-                          width: `${(totals.passed / executionTotal) * 100}%`,
+                          width: `${(totals.uiPassed / executionTotal) * 100}%`,
                         }}
                       />
                     )}
-                    {totals.failed > 0 && (
+                    {totals.uiFailed > 0 && (
                       <span
                         className="stacked-segment stacked-failed"
                         style={{
-                          width: `${(totals.failed / executionTotal) * 100}%`,
+                          width: `${(totals.uiFailed / executionTotal) * 100}%`,
                         }}
                       />
                     )}
-                    {totals.skipped > 0 && (
+                    {totals.uiSkipped > 0 && (
                       <span
                         className="stacked-segment stacked-skipped"
                         style={{
-                          width: `${(totals.skipped / executionTotal) * 100}%`,
+                          width: `${(totals.uiSkipped / executionTotal) * 100}%`,
                         }}
                       />
                     )}
                   </div>
                   <div className="legend-row">
                     <span className="legend-item">
-                      <i className="legend-dot dot-passed" /> {totals.passed}{" "}
+                      <i className="legend-dot dot-passed" /> {totals.uiPassed}{" "}
                       passed
                     </span>
                     <span className="legend-item">
-                      <i className="legend-dot dot-failed" /> {totals.failed}{" "}
+                      <i className="legend-dot dot-failed" /> {totals.uiFailed}{" "}
                       failed
                     </span>
                     <span className="legend-item">
-                      <i className="legend-dot dot-skipped" /> {totals.skipped}{" "}
+                      <i className="legend-dot dot-skipped" /> {totals.uiSkipped}{" "}
                       skipped
                     </span>
                   </div>
                   <div className="execution-summary">
                     <span className="stat-value">
-                      {formatPercent(totals.passRate)}
+                      {formatPercent(totals.uiPassRate)}
                     </span>
-                    <span className="muted">pass rate across all runs</span>
+                    <span className="muted">pass rate across UI runs</span>
+                  </div>
+                </>
+              )}
+            </section>
+
+            <section className="panel">
+              <div className="section-head">
+                <h2>API tests</h2>
+                <Link className="muted" to="/api-tests">
+                  {apiTotal} checks · view runs
+                </Link>
+              </div>
+
+              {apiTotal === 0 ? (
+                <div className="empty-state">
+                  No API results yet. Run <code>npm run run:api</code> in{" "}
+                  <code>automation</code>.
+                </div>
+              ) : (
+                <>
+                  <div className="stacked-bar">
+                    {totals.apiPassed > 0 && (
+                      <span
+                        className="stacked-segment stacked-passed"
+                        style={{
+                          width: `${(totals.apiPassed / apiTotal) * 100}%`,
+                        }}
+                      />
+                    )}
+                    {totals.apiFailed > 0 && (
+                      <span
+                        className="stacked-segment stacked-failed"
+                        style={{
+                          width: `${(totals.apiFailed / apiTotal) * 100}%`,
+                        }}
+                      />
+                    )}
+                    {totals.apiSkipped > 0 && (
+                      <span
+                        className="stacked-segment stacked-skipped"
+                        style={{
+                          width: `${(totals.apiSkipped / apiTotal) * 100}%`,
+                        }}
+                      />
+                    )}
+                  </div>
+                  <div className="legend-row">
+                    <span className="legend-item">
+                      <i className="legend-dot dot-passed" /> {totals.apiPassed}{" "}
+                      passed
+                    </span>
+                    <span className="legend-item">
+                      <i className="legend-dot dot-failed" /> {totals.apiFailed}{" "}
+                      failed
+                    </span>
+                    <span className="legend-item">
+                      <i className="legend-dot dot-skipped" /> {totals.apiSkipped}{" "}
+                      skipped
+                    </span>
+                  </div>
+                  <div className="execution-summary">
+                    <span className="stat-value">
+                      {formatPercent(totals.apiPassRate)}
+                    </span>
+                    <span className="muted">
+                      pass rate across {totals.apiRuns} API run(s)
+                    </span>
                   </div>
                 </>
               )}
@@ -245,32 +314,40 @@ export default function DashboardPage() {
               <div className="empty-state">No runs recorded yet.</div>
             ) : (
               <div className="run-list">
-                {recentRuns.map((run) => (
-                  <Link
-                    className="dashboard-run"
-                    key={run.id}
-                    to={`/requirements/${run.requirement_id}`}
-                  >
-                    <div className="dashboard-run-main">
-                      <strong>{run.requirementTitle}</strong>
-                      <span className="muted">
-                        {formatDate(run.started_at ?? run.created_at)} ·{" "}
-                        {run.environment}
-                      </span>
-                    </div>
-                    <div className="chip-row">
-                      <span className={`badge badge-${run.status}`}>
-                        {run.status}
-                      </span>
-                      <span className="chip chip-passed">
-                        {run.passed} passed
-                      </span>
-                      <span className="chip chip-failed">
-                        {run.failed} failed
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+                {recentRuns.map((run) => {
+                  const to =
+                    run.kind === "api" || !run.requirement_id
+                      ? "/api-tests"
+                      : `/requirements/${run.requirement_id}`;
+
+                  return (
+                    <Link className="dashboard-run" key={run.id} to={to}>
+                      <div className="dashboard-run-main">
+                        <strong>
+                          {run.requirementTitle}
+                          {run.kind === "api" && (
+                            <span className="kind-badge">API</span>
+                          )}
+                        </strong>
+                        <span className="muted">
+                          {formatDate(run.started_at ?? run.created_at)} ·{" "}
+                          {run.environment}
+                        </span>
+                      </div>
+                      <div className="chip-row">
+                        <span className={`badge badge-${run.status}`}>
+                          {run.status}
+                        </span>
+                        <span className="chip chip-passed">
+                          {run.passed} passed
+                        </span>
+                        <span className="chip chip-failed">
+                          {run.failed} failed
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </section>

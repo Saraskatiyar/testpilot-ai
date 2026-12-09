@@ -28,6 +28,8 @@ jobs:
       SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       TESTPILOT_EMAIL: ${{ secrets.TESTPILOT_EMAIL }}
       TESTPILOT_PASSWORD: ${{ secrets.TESTPILOT_PASSWORD }}
+      TESTPILOT_EMAIL_2: ${{ secrets.TESTPILOT_EMAIL_2 }}
+      TESTPILOT_PASSWORD_2: ${{ secrets.TESTPILOT_PASSWORD_2 }}
       REQUIREMENT_ID: ${{ inputs.requirement_id }}
       DEMO_APP_URL: http://localhost:5174
     steps:
@@ -60,10 +62,17 @@ jobs:
         run: |
           test -n "$SUPABASE_URL" || { echo "Missing SUPABASE_URL secret"; exit 1; }
           test -n "$SUPABASE_SECRET_KEY" || { echo "Missing SUPABASE_SECRET_KEY secret"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Missing SUPABASE_PUBLISHABLE_KEY secret"; exit 1; }
+          test -n "$TESTPILOT_EMAIL" || { echo "Missing TESTPILOT_EMAIL secret"; exit 1; }
+          test -n "$TESTPILOT_PASSWORD" || { echo "Missing TESTPILOT_PASSWORD secret"; exit 1; }
 
       - name: Run approved tests
         working-directory: automation
         run: npm run run:approved
+
+      - name: Run API tests
+        working-directory: automation
+        run: npm run run:api
 
       - name: Evaluate test cases
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.requirement_id != '' }}

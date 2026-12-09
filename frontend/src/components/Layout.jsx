@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/requirements", label: "Requirements" },
+  { to: "/api-tests", label: "API Tests" },
 ];
 
 export default function Layout() {

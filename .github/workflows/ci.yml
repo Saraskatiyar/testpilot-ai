@@ -92,8 +92,14 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Validate Playwright specs
-        run: npx playwright test --list
+      - name: Validate API specs parse
+        run: npx playwright test --config playwright.api.config.js --list
+
+      - name: Syntax-check runners
+        run: |
+          node --check runner/run-approved.js
+          node --check runner/run-api.js
+          node --check runner/evaluate.js
 
   demo-app:
     name: Demo app smoke test
