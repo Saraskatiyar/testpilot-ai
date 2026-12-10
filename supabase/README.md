@@ -18,20 +18,25 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_7tFzTleuHDhTK__g6s3QaQ_zMJlcFFl
 > The publishable/anon key is safe for the browser. **Never** put the secret /
 > service_role key in frontend code or commit it anywhere.
 
-## Running the initial migration
+## Running the migrations
 
-1. Open the Supabase Dashboard → **SQL Editor** → **New query**.
-2. Open `supabase/migrations/20261209000000_initial_schema.sql` and copy all of it.
-3. Paste into the SQL Editor and click **Run**.
-4. Confirm in **Table Editor** that these tables exist:
-   - `requirements`
-   - `requirement_analyses`
-   - `test_cases`
-   - `automation_scripts`
-   - `test_runs`
-   - `test_results`
-   - `failure_analyses`
-   - `evaluations`
+Run them **in order** in the Supabase Dashboard → **SQL Editor** → **New query**:
+
+1. `supabase/migrations/20261209000000_initial_schema.sql` — tables, triggers, RLS
+2. `supabase/migrations/20261209000001_grants.sql` — role grants (fixes `42501`)
+3. `supabase/migrations/20261209000002_run_kinds.sql` — `test_runs.kind` and
+   `test_results.test_name` (UI / API / performance runs)
+
+Confirm in **Table Editor** that these tables exist:
+
+- `requirements`
+- `requirement_analyses`
+- `test_cases`
+- `automation_scripts`
+- `test_runs`
+- `test_results`
+- `failure_analyses`
+- `evaluations`
 
 ## Prerequisites checklist
 
