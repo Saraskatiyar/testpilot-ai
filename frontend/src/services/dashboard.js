@@ -38,7 +38,7 @@ export async function getDashboardData() {
       ),
       fetchAll(
         "test_results",
-        "id, run_id, status, duration_ms, test_runs(requirement_id, kind)"
+        "id, run_id, status, duration_ms, logs, test_runs(requirement_id, kind)"
       ),
       fetchAll(
         "automation_scripts",
@@ -75,6 +75,7 @@ export async function getDashboardData() {
   const byKind = {
     ui: { passed: 0, failed: 0, skipped: 0 },
     api: { passed: 0, failed: 0, skipped: 0 },
+    performance: { passed: 0, failed: 0, skipped: 0 },
   };
 
   for (const result of results) {
@@ -93,7 +94,7 @@ export async function getDashboardData() {
     else if (result.status === "failed") failed += 1;
     else if (result.status === "skipped") skipped += 1;
 
-    if (kind === "api" || kind === "ui") {
+    if (kind === "api" || kind === "ui" || kind === "performance") {
       if (byKind[kind][result.status] != null) {
         byKind[kind][result.status] += 1;
       }
@@ -187,6 +188,16 @@ export async function getDashboardData() {
 
   const latestEvaluations = [...latestEvaluation.values()];
 
+  const latestPerfRun =
+    runs.find((run) => run.kind === "performance") ?? null;
+  const latestPerfResult = latestPerfRun
+    ? results.find(
+        (result) =>
+          result.run_id === latestPerfRun.id && result.logs?.[0]?.metrics
+      )
+    : null;
+  const performanceMetrics = latestPerfResult?.logs?.[0]?.metrics ?? null;
+
   return {
     totals: {
       requirements: requirements.length,
@@ -215,6 +226,17 @@ export async function getDashboardData() {
       apiSkipped: byKind.api.skipped,
       apiResults: byKind.api.passed + byKind.api.failed + byKind.api.skipped,
       apiPassRate: percent(byKind.api.passed, byKind.api.passed + byKind.api.failed),
+      perfRuns: runs.filter((run) => run.kind === "performance").length,
+      perfPassed: byKind.performance.passed,
+      perfFailed: byKind.performance.failed,
+      perfResults:
+        byKind.performance.passed +
+        byKind.performance.failed +
+        byKind.performance.skipped,
+      perfPassRate: percent(
+        byKind.performance.passed,
+        byKind.performance.passed + byKind.performance.failed
+      ),
       failureAnalyses: failures.length,
       evaluations: evaluations.length,
     },
@@ -231,5 +253,9 @@ export async function getDashboardData() {
     },
     recentRuns,
     requirementRows,
+    performance: {
+      metrics: performanceMetrics,
+      run: latestPerfRun,
+    },
   };
 }

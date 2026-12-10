@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import DashboardPage from "./pages/DashboardPage";
 import ApiTestsPage from "./pages/ApiTestsPage";
+import PerformancePage from "./pages/PerformancePage";
 import LoginPage from "./pages/LoginPage";
 import RequirementDetailPage from "./pages/RequirementDetailPage";
 import RequirementsPage from "./pages/RequirementsPage";
@@ -30,6 +31,7 @@ export default function App() {
               element={<RequirementDetailPage />}
             />
             <Route path="api-tests" element={<ApiTestsPage />} />
+            <Route path="performance" element={<PerformancePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

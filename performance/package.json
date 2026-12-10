@@ -1,0 +1,15 @@
+{
+  "name": "performance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only load tests for TestPilot AI",
+  "main": "run-load.js",
+  "scripts": {
+    "run:perf": "node run-load.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "autocannon": "^8.0.0"
+  }
+}

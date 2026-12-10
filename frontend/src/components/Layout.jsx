@@ -5,6 +5,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/requirements", label: "Requirements" },
   { to: "/api-tests", label: "API Tests" },
+  { to: "/performance", label: "Performance" },
 ];
 
 export default function Layout() {

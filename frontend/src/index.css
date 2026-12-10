@@ -1367,4 +1367,40 @@ p {
   margin-left: 8px;
 }
 
+/* Performance */
+.perf-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.perf-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.perf-metric span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.perf-metric strong {
+  font-size: 18px;
+}
+
+.perf-target {
+  padding: 10px 16px 14px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.perf-target code {
+  word-break: break-all;
+}
+
 

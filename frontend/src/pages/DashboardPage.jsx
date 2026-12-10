@@ -59,6 +59,7 @@ export default function DashboardPage() {
 
   const totals = data?.totals;
   const quality = data?.quality;
+  const performance = data?.performance;
   const recentRuns = data?.recentRuns ?? [];
   const requirementRows = data?.requirementRows ?? [];
 
@@ -279,6 +280,53 @@ export default function DashboardPage() {
 
             <section className="panel">
               <div className="section-head">
+                <h2>Performance</h2>
+                <Link className="muted" to="/performance">
+                  {totals.perfResults} checks · view runs
+                </Link>
+              </div>
+
+              {!performance?.metrics ? (
+                <div className="empty-state">
+                  No load tests yet. Run <code>npm run run:perf</code> in{" "}
+                  <code>performance</code>.
+                </div>
+              ) : (
+                <>
+                  <div className="perf-metrics">
+                    <div className="perf-metric">
+                      <span className="muted">Requests/s</span>
+                      <strong>{performance.metrics.requests_per_sec}</strong>
+                    </div>
+                    <div className="perf-metric">
+                      <span className="muted">p97.5</span>
+                      <strong>{performance.metrics.latency_p97_5_ms} ms</strong>
+                    </div>
+                    <div className="perf-metric">
+                      <span className="muted">Error rate</span>
+                      <strong>{performance.metrics.error_rate_pct}%</strong>
+                    </div>
+                    <div className="perf-metric">
+                      <span className="muted">Checks</span>
+                      <strong>
+                        {totals.perfPassed}/{totals.perfResults}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="execution-summary">
+                    <span className="stat-value">
+                      {formatPercent(totals.perfPassRate)}
+                    </span>
+                    <span className="muted">
+                      thresholds passed across {totals.perfRuns} run(s)
+                    </span>
+                  </div>
+                </>
+              )}
+            </section>
+
+            <section className="panel">
+              <div className="section-head">
                 <h2>AI test quality</h2>
                 <span className="muted">latest evaluation per requirement</span>
               </div>
@@ -316,9 +364,13 @@ export default function DashboardPage() {
               <div className="run-list">
                 {recentRuns.map((run) => {
                   const to =
-                    run.kind === "api" || !run.requirement_id
+                    run.kind === "api"
                       ? "/api-tests"
-                      : `/requirements/${run.requirement_id}`;
+                      : run.kind === "performance"
+                        ? "/performance"
+                        : !run.requirement_id
+                          ? "/api-tests"
+                          : `/requirements/${run.requirement_id}`;
 
                   return (
                     <Link className="dashboard-run" key={run.id} to={to}>
@@ -327,6 +379,9 @@ export default function DashboardPage() {
                           {run.requirementTitle}
                           {run.kind === "api" && (
                             <span className="kind-badge">API</span>
+                          )}
+                          {run.kind === "performance" && (
+                            <span className="kind-badge">PERF</span>
                           )}
                         </strong>
                         <span className="muted">

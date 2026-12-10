@@ -1,0 +1,62 @@
+name: Run Performance Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Seconds per load run"
+        required: false
+        default: "10"
+        type: string
+      connections:
+        description: "Concurrent connections"
+        required: false
+        default: "5"
+        type: string
+  schedule:
+    # Every Monday at 07:00 UTC
+    - cron: "0 7 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-tests
+  cancel-in-progress: false
+
+jobs:
+  load:
+    name: Read-only load test
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      TESTPILOT_EMAIL: ${{ secrets.TESTPILOT_EMAIL }}
+      TESTPILOT_PASSWORD: ${{ secrets.TESTPILOT_PASSWORD }}
+      PERF_DURATION: ${{ inputs.duration || '10' }}
+      PERF_CONNECTIONS: ${{ inputs.connections || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: performance/package-lock.json
+
+      - name: Install dependencies
+        working-directory: performance
+        run: npm ci
+
+      - name: Validate required secrets
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Missing SUPABASE_URL secret"; exit 1; }
+          test -n "$SUPABASE_SECRET_KEY" || { echo "Missing SUPABASE_SECRET_KEY secret"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Missing SUPABASE_PUBLISHABLE_KEY secret"; exit 1; }
+          test -n "$TESTPILOT_EMAIL" || { echo "Missing TESTPILOT_EMAIL secret"; exit 1; }
+          test -n "$TESTPILOT_PASSWORD" || { echo "Missing TESTPILOT_PASSWORD secret"; exit 1; }
+
+      - name: Run load test
+        working-directory: performance
+        run: npm run run:perf
